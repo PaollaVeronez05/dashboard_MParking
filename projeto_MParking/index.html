@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MParking — Sistema de Estacionamento</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+
+  <!-- TOAST -->
+  <div id="toast-container"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-icon"><i class="fa-solid fa-square-parking"></i></span>
+      <span class="logo-text">MParking</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-page="dashboard">
+        <i class="fa-solid fa-chart-pie"></i><span>Dashboard</span>
+      </a>
+      <a href="#" class="nav-item" data-page="entrada">
+        <i class="fa-solid fa-car-side"></i><span>Entrada / Saída</span>
+      </a>
+      <a href="#" class="nav-item" data-page="vagas">
+        <i class="fa-solid fa-table-cells-large"></i><span>Mapa de Vagas</span>
+      </a>
+      <a href="#" class="nav-item" data-page="historico">
+        <i class="fa-solid fa-clock-rotate-left"></i><span>Histórico</span>
+      </a>
+      <a href="#" class="nav-item" data-page="relatorios">
+        <i class="fa-solid fa-chart-column"></i><span>Relatórios</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="status-dot"></div>
+      <span>Sistema Online</span>
+      <span class="sidebar-version">v2.0</span>
+    </div>
+  </aside>
+
+  <!-- OVERLAY MOBILE -->
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <!-- MAIN -->
+  <div class="main-wrapper">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <button class="menu-toggle" id="menuToggle" aria-label="Menu">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+      <h1 class="page-title" id="pageTitle">Dashboard</h1>
+      <div class="topbar-right">
+        <div class="ocupacao-bar" id="ocupacaoBar" title="Ocupação do pátio">
+          <span class="ocup-label" id="ocup-label">0%</span>
+          <div class="ocup-track"><div class="ocup-fill" id="ocup-fill"></div></div>
+        </div>
+        <span class="topbar-date" id="currentDate"></span>
+        <div class="topbar-clock" id="currentTime"></div>
+      </div>
+    </header>
+
+    <!-- ===== DASHBOARD ===== -->
+    <section class="page active" id="page-dashboard">
+      <div class="kpi-grid">
+        <div class="kpi-card kpi-green">
+          <div class="kpi-icon"><i class="fa-solid fa-car"></i></div>
+          <div class="kpi-info">
+            <span class="kpi-label">Veículos Hoje</span>
+            <span class="kpi-value" id="kpi-hoje">0</span>
+          </div>
+          <div class="kpi-trend" id="kpi-hoje-trend"></div>
+        </div>
+        <div class="kpi-card kpi-purple">
+          <div class="kpi-icon"><i class="fa-solid fa-money-bill-wave"></i></div>
+          <div class="kpi-info">
+            <span class="kpi-label">Faturamento Hoje</span>
+            <span class="kpi-value" id="kpi-fat-hoje">R$ 0,00</span>
+          </div>
+        </div>
+        <div class="kpi-card kpi-dark">
+          <div class="kpi-icon"><i class="fa-solid fa-users"></i></div>
+          <div class="kpi-info">
+            <span class="kpi-label">Total de Clientes</span>
+            <span class="kpi-value" id="kpi-clientes">0</span>
+          </div>
+        </div>
+        <div class="kpi-card kpi-green">
+          <div class="kpi-icon"><i class="fa-solid fa-circle-parking"></i></div>
+          <div class="kpi-info">
+            <span class="kpi-label">Vagas Disponíveis</span>
+            <span class="kpi-value" id="kpi-vagas">0</span>
+          </div>
+        </div>
+        <div class="kpi-card kpi-purple">
+          <div class="kpi-icon"><i class="fa-solid fa-calendar-week"></i></div>
+          <div class="kpi-info">
+            <span class="kpi-label">Faturamento Semana</span>
+            <span class="kpi-value" id="kpi-fat-semana">R$ 0,00</span>
+          </div>
+        </div>
+        <div class="kpi-card kpi-dark">
+          <div class="kpi-icon"><i class="fa-solid fa-calendar-days"></i></div>
+          <div class="kpi-info">
+            <span class="kpi-label">Faturamento Mês</span>
+            <span class="kpi-value" id="kpi-fat-mes">R$ 0,00</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="charts-row">
+        <div class="chart-card">
+          <h2 class="chart-title"><i class="fa-solid fa-chart-bar"></i> Faturamento — Últimos 7 dias</h2>
+          <div class="chart-wrap">
+            <canvas id="chartSemana" role="img" aria-label="Faturamento por dia da semana"></canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <h2 class="chart-title"><i class="fa-solid fa-clock"></i> Movimento por Hora</h2>
+          <div class="chart-wrap">
+            <canvas id="chartHora" role="img" aria-label="Veículos por hora do dia"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="charts-row">
+        <div class="chart-card">
+          <h2 class="chart-title"><i class="fa-solid fa-calendar"></i> Faturamento Mensal</h2>
+          <div class="chart-wrap">
+            <canvas id="chartMes" role="img" aria-label="Faturamento mensal"></canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <h2 class="chart-title"><i class="fa-solid fa-calendar-star"></i> Eventos</h2>
+          <div id="eventos-lista" class="eventos-lista"></div>
+        </div>
+      </div>
+
+      <div class="ativos-section">
+        <div class="section-header">
+          <h2 class="section-title">Veículos no Pátio Agora</h2>
+          <span class="badge-count" id="badge-ativos">0</span>
+        </div>
+        <div id="ativos-table-wrap">
+          <table class="data-table" id="tbl-ativos">
+            <thead>
+              <tr>
+                <th>Placa</th><th>Proprietário</th><th>Tipo</th><th>Vaga</th>
+                <th>Entrada</th><th>Tempo</th><th>Estimativa</th><th>Ação</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-ativos"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== ENTRADA / SAÍDA ===== -->
+    <section class="page" id="page-entrada">
+      <div class="form-row">
+
+        <!-- Entrada -->
+        <div class="form-card">
+          <h2 class="form-card-title">
+            <span class="form-card-icon green"><i class="fa-solid fa-right-to-bracket"></i></span>
+            Registrar Entrada
+          </h2>
+          <div class="form-group">
+            <label for="inp-placa">Placa do Veículo</label>
+            <div class="input-with-icon">
+              <i class="fa-solid fa-hashtag"></i>
+              <input type="text" id="inp-placa" placeholder="ABC-1D23" maxlength="8" autocomplete="off"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="inp-nome">Nome do Proprietário</label>
+            <div class="input-with-icon">
+              <i class="fa-solid fa-user"></i>
+              <input type="text" id="inp-nome" placeholder="Nome completo"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="inp-tipo">Tipo de Veículo</label>
+            <div class="select-wrap">
+              <select id="inp-tipo">
+                <option value="carro">🚗 Carro — R$8/h</option>
+                <option value="moto">🏍 Moto — R$4/h</option>
+                <option value="van">🚐 Van / Utilitário — R$12/h</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="inp-evento">Evento (opcional)</label>
+            <div class="input-with-icon">
+              <i class="fa-solid fa-calendar-star"></i>
+              <input type="text" id="inp-evento" placeholder="Nome do evento"/>
+            </div>
+          </div>
+          <button class="btn btn-green btn-full" id="btn-entrada">
+            <i class="fa-solid fa-car-side"></i> Registrar Entrada
+          </button>
+          <p class="form-msg success" id="msg-entrada" style="display:none"></p>
+        </div>
+
+        <!-- Saída -->
+        <div class="form-card">
+          <h2 class="form-card-title">
+            <span class="form-card-icon purple"><i class="fa-solid fa-right-from-bracket"></i></span>
+            Registrar Saída
+          </h2>
+          <div class="form-group">
+            <label for="inp-placa-saida">Placa do Veículo</label>
+            <div class="input-with-icon">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="inp-placa-saida" placeholder="ABC-1D23" maxlength="8" autocomplete="off"/>
+            </div>
+            <span class="input-hint">Digite a placa para busca automática</span>
+          </div>
+
+          <div id="saida-preview" class="saida-preview" style="display:none">
+            <div class="preview-row">
+              <i class="fa-solid fa-user"></i>
+              <div><span class="preview-label">Proprietário</span><span id="sp-nome" class="preview-val"></span></div>
+            </div>
+            <div class="preview-row">
+              <i class="fa-solid fa-car"></i>
+              <div><span class="preview-label">Tipo / Vaga</span><span id="sp-tipo-vaga" class="preview-val"></span></div>
+            </div>
+            <div class="preview-row">
+              <i class="fa-solid fa-clock"></i>
+              <div><span class="preview-label">Entrada</span><span id="sp-entrada" class="preview-val"></span></div>
+            </div>
+            <div class="preview-row">
+              <i class="fa-solid fa-hourglass-half"></i>
+              <div><span class="preview-label">Tempo</span><span id="sp-tempo" class="preview-val"></span></div>
+            </div>
+            <div class="preview-total">
+              <span>Total a Cobrar</span>
+              <span id="sp-total" class="preview-total-val">R$ 0,00</span>
+            </div>
+          </div>
+
+          <div class="btn-group">
+            <button class="btn btn-purple btn-full" id="btn-saida" style="display:none">
+              <i class="fa-solid fa-circle-check"></i> Confirmar Saída
+            </button>
+          </div>
+          <p class="form-msg error" id="msg-saida" style="display:none"></p>
+        </div>
+      </div>
+
+      <!-- Tabela pátio -->
+      <div class="patio-section">
+        <div class="section-header">
+          <h2 class="section-title">Veículos no Pátio</h2>
+          <span class="badge-count" id="badge-patio">0</span>
+        </div>
+        <div id="patio-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Placa</th><th>Nome</th><th>Tipo</th><th>Vaga</th>
+                <th>Entrada</th><th>Tempo</th><th>Estimativa</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-patio"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== MAPA DE VAGAS ===== -->
+    <section class="page" id="page-vagas">
+      <div class="vagas-header">
+        <div class="vagas-controls">
+          <span class="legend"><span class="dot dot-green"></span> Livre</span>
+          <span class="legend"><span class="dot dot-red"></span> Ocupada</span>
+          <span class="legend"><span class="dot dot-yellow"></span> Reservada</span>
+        </div>
+        <div class="vagas-stats">
+          <div class="vs-item">
+            <span class="vs-num" id="vs-total">0</span>
+            <span class="vs-lbl">Total</span>
+          </div>
+          <div class="vs-item green">
+            <span class="vs-num" id="vs-livres">0</span>
+            <span class="vs-lbl">Livres</span>
+          </div>
+          <div class="vs-item red">
+            <span class="vs-num" id="vs-ocupadas">0</span>
+            <span class="vs-lbl">Ocupadas</span>
+          </div>
+        </div>
+      </div>
+      <div class="vagas-grid" id="vagas-grid"></div>
+    </section>
+
+    <!-- ===== HISTÓRICO ===== -->
+    <section class="page" id="page-historico">
+      <div class="historico-toolbar">
+        <div class="historico-controls">
+          <div class="search-wrap">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="hist-busca" placeholder="Buscar placa ou nome..."/>
+          </div>
+          <select id="hist-filtro">
+            <option value="todos">Todos os registros</option>
+            <option value="hoje">Hoje</option>
+            <option value="semana">Esta Semana</option>
+            <option value="mes">Este Mês</option>
+          </select>
+          <select id="hist-tipo">
+            <option value="todos">Todos os tipos</option>
+            <option value="carro">Carro</option>
+            <option value="moto">Moto</option>
+            <option value="van">Van</option>
+          </select>
+        </div>
+        <button class="btn btn-dark btn-export" id="btn-export-csv">
+          <i class="fa-solid fa-file-csv"></i> Exportar CSV
+        </button>
+      </div>
+      <div id="hist-summary" class="hist-summary"></div>
+      <div id="hist-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Placa</th><th>Nome</th><th>Tipo</th><th>Vaga</th>
+              <th>Entrada</th><th>Saída</th><th>Duração</th><th>Valor</th><th>Evento</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-historico"></tbody>
+        </table>
+      </div>
+      <div id="hist-pagination" class="hist-pagination"></div>
+    </section>
+
+    <!-- ===== RELATÓRIOS ===== -->
+    <section class="page" id="page-relatorios">
+      <div class="relat-kpi-grid">
+        <div class="relat-kpi">
+          <i class="fa-solid fa-chart-line"></i>
+          <span class="relat-label">Fat. Total</span>
+          <span class="relat-val" id="rel-total">R$ 0,00</span>
+        </div>
+        <div class="relat-kpi">
+          <i class="fa-solid fa-calendar-day"></i>
+          <span class="relat-label">Média/Dia</span>
+          <span class="relat-val" id="rel-media">R$ 0,00</span>
+        </div>
+        <div class="relat-kpi">
+          <i class="fa-solid fa-arrow-trend-up"></i>
+          <span class="relat-label">Melhor Dia</span>
+          <span class="relat-val" id="rel-melhor">—</span>
+        </div>
+        <div class="relat-kpi">
+          <i class="fa-solid fa-ticket"></i>
+          <span class="relat-label">Total Tickets</span>
+          <span class="relat-val" id="rel-tickets">0</span>
+        </div>
+        <div class="relat-kpi">
+          <i class="fa-solid fa-hourglass"></i>
+          <span class="relat-label">Duração Média</span>
+          <span class="relat-val" id="rel-duracao">—</span>
+        </div>
+        <div class="relat-kpi">
+          <i class="fa-solid fa-star"></i>
+          <span class="relat-label">Top Evento</span>
+          <span class="relat-val" id="rel-top-evento">—</span>
+        </div>
+      </div>
+
+      <div class="charts-row">
+        <div class="chart-card">
+          <h2 class="chart-title"><i class="fa-solid fa-calendar-star"></i> Faturamento por Evento</h2>
+          <div class="chart-wrap">
+            <canvas id="chartEvento" role="img" aria-label="Faturamento por evento"></canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <h2 class="chart-title"><i class="fa-solid fa-chart-pie"></i> Distribuição por Tipo</h2>
+          <div class="chart-wrap">
+            <canvas id="chartTipo" role="img" aria-label="Distribuição por tipo de veículo"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="charts-row">
+        <div class="chart-card full-width">
+          <h2 class="chart-title"><i class="fa-solid fa-chart-area"></i> Faturamento Diário — Últimos 30 dias</h2>
+          <div class="chart-wrap chart-wrap-wide">
+            <canvas id="chartDiario" role="img" aria-label="Faturamento diário últimos 30 dias"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div><!-- /main-wrapper -->
+
+  <!-- MODAL VAGA -->
+  <div class="modal-overlay" id="modal-overlay" style="display:none" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <button class="modal-close-btn" id="modal-close" aria-label="Fechar">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="modal-icon" id="modal-icon"></div>
+      <h3 id="modal-title">Vaga A1</h3>
+      <div id="modal-info" class="modal-info"></div>
+      <div id="modal-actions" class="modal-actions"></div>
+    </div>
+  </div>
+
+</body>
+</html>
